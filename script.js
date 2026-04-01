@@ -1,35 +1,52 @@
 const container = document.getElementById("container");
 
-fetch("https://www.googleapis.com/books/v1/volumes?q=programming")
-  .then(res => res.json())
-  .then(data => {
+// 🎯 Show recommended books on page load
+window.onload = function () {
+  getBooks("bestsellers");
+};
 
-    const books = data.items;
+// 🔍 Function to search books
+function searchBooks() {
+  const query = document.getElementById("searchInput").value;
+  getBooks(query);
+}
 
+// 🔥 Common function for both search + recommendation
+function getBooks(query) {
+  container.innerHTML = "<p>Loading...</p>";
 
-    books.forEach(item => {
+  fetch(`https://www.googleapis.com/books/v1/volumes?q=${query}`)
+    .then(res => res.json())
+    .then(data => {
 
-      const info = item.volumeInfo;
+      container.innerHTML = "";
 
+      if (!data.items) {
+        container.innerHTML = "<p>No books found</p>";
+        return;
+      }
 
-      const card = document.createElement("div");
-      card.className = "card";
+      data.items.forEach(item => {
+        const info = item.volumeInfo;
 
-      const img = document.createElement("img");
-      img.src = info.imageLinks?.thumbnail || "https://via.placeholder.com/100";
+        const card = document.createElement("div");
+        card.className = "card";
 
-      const title = document.createElement("h3");
-      title.innerText = info.title || "No Title";
+        const img = document.createElement("img");
+        img.src = info.imageLinks?.thumbnail || "https://via.placeholder.com/100";
 
-      const author = document.createElement("p");
-      author.innerText = info.authors ? info.authors.join(", ") : "Unknown Author";
+        const title = document.createElement("h3");
+        title.innerText = info.title || "No Title";
 
-      // 🔹 Append elements
-      card.appendChild(img);
-      card.appendChild(title);
-      card.appendChild(author);
+        const author = document.createElement("p");
+        author.innerText = info.authors ? info.authors.join(", ") : "Unknown Author";
 
-      container.appendChild(card);
-    });
-  })
-  .catch(err => console.log(err));
+        card.appendChild(img);
+        card.appendChild(title);
+        card.appendChild(author);
+
+        container.appendChild(card);
+      });
+    })
+    .catch(err => console.log(err));
+}
