@@ -95,11 +95,24 @@
       color: gray;
       font-size: 14px;
     }
-
-
+    
     .no-results {
       font-size: 20px;
       margin-top: 20px;
+    }
+    #sortingButtons {
+      display: flex;
+      justify-content: right;
+      margin-bottom: 20px;
+    }
+    .sort-button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 25px;
+      background: #4caf50;
+      margin: 10px;
+      display: flex;
+      justify-content: center;
     }
   </style>
 </head>
@@ -113,9 +126,12 @@
     <input type="text" id="searchInput" placeholder="Search books...">
     <button onclick="searchBooks()">Search</button>
   </div>
+  <div id="sortingButtons">
+    <button class="sort-button" onclick="sortAZ()">Sort A-Z</button>
+    <button class="sort-button" onclick="sortZA()">Sort Z-A</button>
+  </div>
   <h2 style="text-align: left;">Recommendations:</h2>
-
-
+  
   <div id="container"></div>
 
   <script src="script.js"></script>

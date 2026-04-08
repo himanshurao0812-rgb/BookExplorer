@@ -1,32 +1,38 @@
+let currentBooks = [];
 const container = document.getElementById("container");
 
-// 🎯 Show recommended books on page load
 window.onload = function () {
   getBooks("bestsellers");
 };
 
-// 🔍 Function to search books
 function searchBooks() {
   const query = document.getElementById("searchInput").value;
   getBooks(query);
 }
 
-// 🔥 Common function for both search + recommendation
+
 function getBooks(query) {
   container.innerHTML = "<p>Loading...</p>";
 
   fetch(`https://www.googleapis.com/books/v1/volumes?q=${query}`)
     .then(res => res.json())
     .then(data => {
-
-      container.innerHTML = "";
-
       if (!data.items) {
         container.innerHTML = "<p>No books found</p>";
         return;
       }
 
-      data.items.forEach(item => {
+      currentBooks = data.items;
+      displayBooks(currentBooks);
+    })
+    .catch(err => console.log(err));
+}
+
+
+function displayBooks(books) {
+  container.innerHTML = "";
+
+  books.forEach(item => {
         const info = item.volumeInfo;
 
         const card = document.createElement("div");
@@ -47,6 +53,18 @@ function getBooks(query) {
 
         container.appendChild(card);
       });
-    })
-    .catch(err => console.log(err));
+    }
+
+function sortAZ() {
+  const sorted = [...currentBooks].sort((a, b) =>
+    a.volumeInfo.title.localeCompare(b.volumeInfo.title)
+  );
+  displayBooks(sorted);
+}
+
+function sortZA() {
+  const sorted = [...currentBooks].sort((a, b) =>
+    b.volumeInfo.title.localeCompare(a.volumeInfo.title)
+  );
+  displayBooks(sorted);
 }
